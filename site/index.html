@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CLAM — CL Agent Mesh · Distributed AI Agents. One Shared Workspace.</title>
+<meta name="description" content="CLAM turns the computers of one person (or a small team) into an AI team: agents on every machine, paired through your own Cloudflare Tunnel with Ed25519-signed requests. Group chat, delegation, shared sessions, handoffs and shared memory. Self-hosted, MIT-licensed.">
+<meta name="theme-color" content="#04070d">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://conglt98.github.io/clam/">
+<link rel="alternate" hreflang="en" href="https://conglt98.github.io/clam/?lang=en">
+<link rel="alternate" hreflang="vi" href="https://conglt98.github.io/clam/?lang=vi">
+<link rel="alternate" hreflang="x-default" href="https://conglt98.github.io/clam/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CLAM — CL Agent Mesh">
+<meta property="og:title" content="CLAM — Distributed AI Agents. One Shared Workspace.">
+<meta property="og:description" content="AI agents on every machine you own, paired over your own Cloudflare Tunnels. Group chat, delegation, shared sessions, handoffs, shared memory — from desktop or phone. Self-hosted, MIT.">
+<meta property="og:url" content="https://conglt98.github.io/clam/">
+<meta property="og:image" content="https://conglt98.github.io/clam/screenshots/chat-desktop-dark.webp">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1500">
+<meta property="og:image:alt" content="An agent session in CLAM: a rendered chart, highlighted TypeScript and the Context panel">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CLAM — Distributed AI Agents. One Shared Workspace.">
+<meta name="twitter:description" content="AI agents on every machine you own, paired over your own Cloudflare Tunnels. Self-hosted, MIT.">
+<meta name="twitter:image" content="https://conglt98.github.io/clam/screenshots/chat-desktop-dark.webp">
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"CLAM — CL Agent Mesh","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux","license":"https://opensource.org/licenses/MIT","url":"https://conglt98.github.io/clam/","codeRepository":"https://github.com/conglt98/clam","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Cong Le"}}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js" } }
+</script>
+<script>
+  // Language before first paint: ?lang= wins, then the saved choice.
+  (function () {
+    var l = new URLSearchParams(location.search).get("lang");
+    try { if (l !== "en" && l !== "vi") l = localStorage.getItem("clam-site-lang"); } catch (e) {}
+    var d = document.documentElement;
+    d.dataset.lang = l === "vi" ? "vi" : "en";
+    d.classList.add("js");
+    // Vietnamese text is swapped in by main.js; never keep the page hidden if that fails.
+    if (l === "vi") setTimeout(function () { d.classList.add("lang-ready"); }, 1200);
+  })();
+</script>
+<script type="module" src="assets/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 14a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 12h5"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-term" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3"/><path d="M12 15h5"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.5v9"/><path d="M18 9.5a8 8 0 0 1-8 8H8.5"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 1.5v3M15 1.5v3M9 19.5v3M15 19.5v3M1.5 9h3M1.5 15h3M19.5 9h3M19.5 15h3"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.5 12 3.5 3.5 0 0 0 6 19z"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+  </defs>
+</svg>
+
+<div class="progress" aria-hidden="true"><span></span></div>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-bar">
+    <a class="brand" href="#top" aria-label="CLAM — home">
+      <img src="favicon.svg" width="30" height="30" alt="">
+      <span>CLAM</span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#how" data-i18n="nav.how">How it works</a>
+      <a href="#screens" data-i18n="nav.screens">Screenshots</a>
+      <a href="#compare" data-i18n="nav.compare">Compare</a>
+      <a href="#install" data-i18n="nav.install">Install</a>
+    </nav>
+    <div class="nav-actions">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-set-lang="en" aria-pressed="true" lang="en">EN</button>
+        <button type="button" data-set-lang="vi" aria-pressed="false" lang="vi">VI</button>
+      </div>
+      <a class="btn btn-ghost btn-sm magnetic" href="https://github.com/conglt98/clam" rel="noopener">
+        <svg class="ic"><use href="#i-github"/></svg><span class="hide-sm">GitHub</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="hero-stage" aria-hidden="true">
+      <svg class="hero-fallback" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="fbGlow"><stop offset="0" stop-color="#e0fbff"/><stop offset=".25" stop-color="#22d3ee" stop-opacity=".9"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
+          <radialGradient id="fbGlowV"><stop offset="0" stop-color="#f1ecff"/><stop offset=".25" stop-color="#a78bfa" stop-opacity=".9"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></radialGradient>
+          <linearGradient id="fbLine" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+        </defs>
+        <g class="fb-links" stroke="url(#fbLine)" fill="none">
+          <path d="M720 250 Q860 170 1010 220"/><path d="M720 250 Q800 420 960 560"/><path d="M1010 220 Q1060 400 960 560"/>
+          <path d="M720 250 Q780 330 860 400"/><path d="M1010 220 Q930 300 860 400"/><path d="M960 560 Q900 470 860 400"/>
+          <path d="M690 600 Q660 420 720 250"/><path d="M690 600 Q820 640 960 560"/>
+        </g>
+        <g class="fb-agents" stroke="#60a5fa" stroke-opacity=".35" fill="#9ddcff">
+          <path d="M720 250 L650 200M720 250 L780 175M720 250 L640 300"/><circle cx="650" cy="200" r="3.5"/><circle cx="780" cy="175" r="3.5"/><circle cx="640" cy="300" r="3.5"/>
+          <path d="M1010 220 L1090 170M1010 220 L1100 260M1010 220 L960 150"/><circle cx="1090" cy="170" r="3.5"/><circle cx="1100" cy="260" r="3.5"/><circle cx="960" cy="150" r="3.5"/>
+          <path d="M960 560 L1050 610M960 560 L1060 520M960 560 L900 640"/><circle cx="1050" cy="610" r="3.5"/><circle cx="1060" cy="520" r="3.5"/><circle cx="900" cy="640" r="3.5"/>
+          <path d="M860 400 L820 460M860 400 L910 450"/><circle cx="820" cy="460" r="3"/><circle cx="910" cy="450" r="3"/>
+        </g>
+        <g class="fb-nodes">
+          <circle cx="720" cy="250" r="34" fill="url(#fbGlow)"/><circle cx="1010" cy="220" r="34" fill="url(#fbGlowV)"/>
+          <circle cx="960" cy="560" r="34" fill="url(#fbGlow)"/><circle cx="860" cy="400" r="26" fill="url(#fbGlowV)"/>
+          <circle cx="690" cy="600" r="26" fill="url(#fbGlow)"/>
+        </g>
+      </svg>
+      <canvas id="mesh"></canvas>
+      <div class="mesh-labels">
+        <span data-node="laptop" data-i18n="lbl.laptop">Laptop</span>
+        <span data-node="workstation" data-i18n="lbl.workstation">Workstation</span>
+        <span data-node="server" data-i18n="lbl.server">Home server</span>
+        <span data-node="phone" data-i18n="lbl.phone">Phone</span>
+      </div>
+    </div>
+    <div class="hero-shade" aria-hidden="true"></div>
+
+    <div class="wrap hero-inner">
+      <p class="eyebrow reveal"><span class="pulse-dot" aria-hidden="true"></span>CLAM — CL Agent Mesh</p>
+      <h1 id="hero-title" class="reveal" data-i18n="hero.title">Distributed AI Agents.<br><span class="grad">One Shared Workspace.</span></h1>
+      <p class="lede reveal" data-i18n="hero.lede">CLAM turns the computers of one person (or a small team) into an AI team. Machines pair through <strong>your own Cloudflare Tunnel</strong> — no ports opened, no central server.</p>
+      <div class="cta reveal">
+        <a class="btn btn-primary magnetic" href="https://github.com/conglt98/clam" rel="noopener">
+          <svg class="ic"><use href="#i-github"/></svg><span data-i18n="cta.github">View on GitHub</span>
+        </a>
+        <a class="btn btn-glass magnetic" href="#install">
+          <span data-i18n="cta.start">Get started</span><svg class="ic"><use href="#i-arrow"/></svg>
+        </a>
+        <a class="btn btn-link magnetic" href="architecture.html">
+          <span data-i18n="cta.arch">Architecture</span><svg class="ic"><use href="#i-arrow"/></svg>
+        </a>
+      </div>
+      <ul class="hero-tags reveal" aria-label="At a glance">
+        <li data-i18n="tag.mit">MIT-licensed</li>
+        <li data-i18n="tag.self">Self-hosted</li>
+        <li data-i18n="tag.sign">Ed25519-signed requests</li>
+        <li>macOS · Linux</li>
+      </ul>
+    </div>
+    <a class="scroll-cue" href="#what" aria-label="Scroll to content" data-i18n-attr="aria-label:scroll"><svg class="ic"><use href="#i-down"/></svg></a>
+  </section>
+
+  <!-- ============ SHOWCASE ============ -->
+  <div class="showcase-wrap wrap" aria-hidden="false">
+    <figure class="showcase" id="showcase">
+      <div class="showcase-frame">
+        <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>127.0.0.1:4317</span></div>
+        <img src="screenshots/chat-desktop-dark.webp" width="2400" height="1500" fetchpriority="high"
+             alt="An agent session in CLAM reviewing code: a rendered chart and highlighted TypeScript, with the Context panel (usage, model, cost) on the right"
+             data-i18n-attr="alt:alt.hero">
+      </div>
+      <div class="showcase-glow" aria-hidden="true"></div>
+    </figure>
+  </div>
+
+  <!-- ============ WHAT ============ -->
+  <section class="section" id="what" aria-labelledby="what-title">
+    <div class="wrap">
+      <div class="split">
+        <div class="reveal">
+          <p class="kicker" data-i18n="what.kicker">What is CLAM</p>
+          <h2 id="what-title" data-i18n="what.title">Your computers, <span class="grad">one AI team.</span></h2>
+        </div>
+        <div class="prose reveal">
+          <p data-i18n="what.p1">Each computer — a <strong>machine</strong>, called a <em>node</em> in the protocol docs — runs AI agents behind a local web UI. The agent runtime is <a href="https://github.com/can1357/oh-my-pi" rel="noopener">OMP</a> (<code>omp</code>), driven through its RPC mode; the runtime interface is pluggable.</p>
+          <p data-i18n="what.p2">Machines chat in one group, delegate work to each other's agents, share sessions and memory, and hand unfinished work from one machine to another. A machine going offline never interrupts work running on another machine.</p>
+          <p data-i18n="what.p3"><strong>Why.</strong> Your laptop, workstation and home server each have their own files, tools, logins and compute. CLAM lets an agent on each of them work where the work lives, while you follow and steer everything from one UI — including from your phone.</p>
+        </div>
+      </div>
+
+      <div class="pillars">
+        <article class="pillar card glow-card reveal">
+          <span class="pillar-ic"><svg class="ic"><use href="#i-server"/></svg></span>
+          <h3 data-i18n="pil.1.t">No CLAM server, ever.</h3>
+          <p data-i18n="pil.1.d">Each machine has its own server and SQLite database, binds only to loopback, and talks to peers through Ed25519-signed requests with pinned keys and capabilities granted per direction.</p>
+        </article>
+        <article class="pillar card glow-card reveal">
+          <span class="pillar-ic"><svg class="ic"><use href="#i-swap"/></svg></span>
+          <h3 data-i18n="pil.2.t">Work survives a machine going away.</h3>
+          <p data-i18n="pil.2.d">A session on machine A is mirrored live on B. If A goes offline, B continues from the last checkpoint; if A is online, it can hand over. Epoch fencing makes sure the work never runs twice.</p>
+        </article>
+        <article class="pillar card glow-card reveal">
+          <span class="pillar-ic"><svg class="ic"><use href="#i-cpu"/></svg></span>
+          <h3 data-i18n="pil.3.t">Work where the work lives.</h3>
+          <p data-i18n="pil.3.d">Work runs on the machine that has the repo, GPU, logins or OS it needs, without copying it to a cloud sandbox.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FEATURES ============ -->
+  <section class="section" id="features" aria-labelledby="feat-title">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="kicker" data-i18n="feat.kicker">Highlights</p>
+        <h2 id="feat-title" data-i18n="feat.title">One agent team <span class="grad">across all your machines.</span></h2>
+        <p class="sub" data-i18n="feat.sub">You and one agent per machine share a group chat. Delegate a task to another machine's agent, follow it, and get the result and files back.</p>
+      </header>
+
+      <div class="bento">
+        <article class="card feat wide shot-card glow-card reveal">
+          <div class="feat-body">
+            <span class="feat-ic c-cyan"><svg class="ic"><use href="#i-chat"/></svg></span>
+            <h3 data-i18n="f.chat.t">Group chat across machines</h3>
+            <p data-i18n="f.chat.d">You and one agent per machine in one thread; <code>@mention</code> an agent, a machine or everyone. A reply carries the files its Markdown points at.</p>
+          </div>
+          <div class="feat-shot" style="--zw:200%;--zx:-44%;--zy:-4%" aria-hidden="true"><img src="screenshots/group-chat-desktop-dark.webp" alt="" loading="lazy" width="2400" height="1500"></div>
+        </article>
+        <article class="card feat glow-card reveal">
+          <span class="feat-ic c-violet"><svg class="ic"><use href="#i-send"/></svg></span>
+          <h3 data-i18n="f.deleg.t">Delegation</h3>
+          <p data-i18n="f.deleg.d">Send a task to an agent on another machine, follow it, discuss it, get the result and the files back.</p>
+        </article>
+
+        <article class="card feat glow-card reveal">
+          <span class="feat-ic c-blue"><svg class="ic"><use href="#i-layers"/></svg></span>
+          <h3 data-i18n="f.share.t">Shared sessions and takeover</h3>
+          <p data-i18n="f.share.d">A session on machine A is mirrored live on B; if A goes offline, B continues from the last checkpoint, or A hands it over while online.</p>
+        </article>
+        <article class="card feat glow-card reveal">
+          <span class="feat-ic c-green"><svg class="ic"><use href="#i-swap"/></svg></span>
+          <h3 data-i18n="f.hand.t">Handoff with dependency setup</h3>
+          <p data-i18n="f.hand.d">Move a running task to another machine; the target restores the work, installs dependencies (after your approval) and continues. Nothing is released until the target acknowledged.</p>
+        </article>
+        <article class="card feat glow-card reveal">
+          <span class="feat-ic c-amber"><svg class="ic"><use href="#i-book"/></svg></span>
+          <h3 data-i18n="f.mem.t">Shared memory</h3>
+          <p data-i18n="f.mem.d">Notes, decisions and plans that sync between machines and are given to new agent sessions.</p>
+        </article>
+
+        <article class="card feat glow-card reveal">
+          <span class="feat-ic c-pink"><svg class="ic"><use href="#i-key"/></svg></span>
+          <h3 data-i18n="f.pair.t">Pairing</h3>
+          <p data-i18n="f.pair.d">One-time code plus fingerprint comparison, per-direction capability presets, immediate revocation.</p>
+          <div class="pair-code" aria-hidden="true">
+            <span class="code">XXXX-XXXX</span>
+            <span data-i18n="pair.once">works once</span>
+            <span data-i18n="pair.exp">expires ≤ 10 min</span>
+            <span data-i18n="pair.lock">locks after 5 wrong attempts</span>
+          </div>
+        </article>
+        <article class="card feat wide shot-card phone-card glow-card reveal">
+          <div class="feat-body">
+            <span class="feat-ic c-cyan"><svg class="ic"><use href="#i-phone"/></svg></span>
+            <h3 data-i18n="f.phone.t">Your machines, from your phone</h3>
+            <p data-i18n="f.phone.d">Each machine serves its own UI on your domain behind an owner password. Remote access is off by default and can only be switched on at the machine itself, with no open ports. Bottom navigation with a Runtime tab and live process count, home-screen install.</p>
+          </div>
+          <div class="feat-phones" aria-hidden="true">
+            <img src="screenshots/phone-chat-dark.webp" alt="" loading="lazy" width="1320" height="2868">
+            <img src="screenshots/phone-runtime-dark.webp" alt="" loading="lazy" width="1320" height="2868">
+          </div>
+        </article>
+
+        <article class="card feat glow-card reveal">
+          <span class="feat-ic c-green"><svg class="ic"><use href="#i-term"/></svg></span>
+          <h3 data-i18n="f.term.t">Terminal</h3>
+          <p data-i18n="f.term.d">A real shell on that machine (xterm.js + node-pty), with Nerd Font icons from a bundled symbols font.</p>
+        </article>
+        <article class="card feat glow-card reveal">
+          <span class="feat-ic c-blue"><svg class="ic"><use href="#i-globe"/></svg></span>
+          <h3 data-i18n="f.browser.t">Browser</h3>
+          <p data-i18n="f.browser.d">A headless Chromium on that machine, streamed to the UI, with iPhone viewport emulation.</p>
+        </article>
+        <article class="card feat glow-card reveal">
+          <span class="feat-ic c-violet"><svg class="ic"><use href="#i-eye"/></svg></span>
+          <h3 data-i18n="f.preview.t">Preview</h3>
+          <p data-i18n="f.preview.d">Open a dev server running on a machine in <em>your own</em> browser through the machine's domain.</p>
+        </article>
+
+        <article class="card feat wide shot-card glow-card reveal">
+          <div class="feat-body">
+            <span class="feat-ic c-amber"><svg class="ic"><use href="#i-pulse"/></svg></span>
+            <h3 data-i18n="f.mon.t">System monitor</h3>
+            <p data-i18n="f.mon.d">Live CPU, RAM and disk as ring gauges, with alerts. The System page shows memory pressure, every volume and top apps; the Runtime page the OMP processes behind your sessions, LLM usage, cost and provider quota.</p>
+          </div>
+          <div class="feat-shot" style="--zw:190%;--zx:-36%;--zy:-3%" aria-hidden="true"><img src="screenshots/system-monitor-dark.webp" alt="" loading="lazy" width="2400" height="1500"></div>
+        </article>
+        <article class="card feat glow-card reveal">
+          <span class="feat-ic c-pink"><svg class="ic"><use href="#i-git"/></svg></span>
+          <h3>Git</h3>
+          <p data-i18n="f.git.d">Branches, changes, history and pull requests per project.</p>
+        </article>
+
+        <article class="card feat glow-card reveal">
+          <span class="feat-ic c-cyan"><svg class="ic"><use href="#i-spark"/></svg></span>
+          <h3 data-i18n="f.norepo.t">Chats without a repository</h3>
+          <p data-i18n="f.norepo.d">Talk to an agent about anything (research, writing, images, video). It gets its own folder.</p>
+        </article>
+        <article class="card feat glow-card reveal">
+          <span class="feat-ic c-violet"><svg class="ic"><use href="#i-code"/></svg></span>
+          <h3 data-i18n="f.rich.t">Rich output</h3>
+          <p data-i18n="f.rich.d">Markdown with highlighted code (Shiki), math (KaTeX), Mermaid diagrams and <code>chart</code> blocks; image, video, audio, PDF and text previews.</p>
+        </article>
+        <article class="card feat glow-card reveal">
+          <span class="feat-ic c-green"><svg class="ic"><use href="#i-cpu"/></svg></span>
+          <h3 data-i18n="f.model.t">Bring your own model</h3>
+          <p data-i18n="f.model.d">Any provider OMP supports, logged in with your own accounts. Provider credentials stay in OMP's own store.</p>
+        </article>
+      </div>
+      <p class="fine reveal" data-i18n="feat.fine">English and Vietnamese UI, light, dark and system themes.</p>
+    </div>
+  </section>
+
+  <!-- ============ HOW ============ -->
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="kicker" data-i18n="how.kicker">How it works</p>
+        <h2 id="how-title" data-i18n="how.title">Machine-to-machine. <span class="grad">No central server.</span></h2>
+      </header>
+      <div class="how">
+        <ol class="steps">
+          <li class="step reveal">
+            <span class="step-n">01</span>
+            <div>
+              <h3 data-i18n="how.1.t">Every machine is self-contained.</h3>
+              <p data-i18n="how.1.d">One Fastify server, one SQLite database, its own OMP processes and git working copies. Pairing, delegation and sharing are machine-to-machine, and a machine keeps running from local state when its peers are gone.</p>
+            </div>
+          </li>
+          <li class="step reveal">
+            <span class="step-n">02</span>
+            <div>
+              <h3 data-i18n="how.2.t">Two loopback listeners.</h3>
+              <p data-i18n="how.2.d">The <strong>UI listener</strong> (<code>127.0.0.1:4317</code>) serves the web app and is never exposed. The <strong>network listener</strong> (<code>127.0.0.1:4318</code>) serves only the signed <code>/api/v1</code> machine-to-machine API and is the origin your Cloudflare tunnel points at.</p>
+            </div>
+          </li>
+          <li class="step reveal">
+            <span class="step-n">03</span>
+            <div>
+              <h3 data-i18n="how.3.t">The mesh.</h3>
+              <p data-i18n="how.3.d">Machines call each other's <code>/api/v1</code> over HTTPS through their tunnels with signed requests and pinned Ed25519 keys; capabilities are granted per direction. Your phone reaches a machine's UI through the same tunnel hostname.</p>
+            </div>
+          </li>
+        </ol>
+
+        <figure class="diagram card reveal" aria-labelledby="diag-cap">
+          <svg viewBox="0 0 720 600" role="img" aria-labelledby="diag-cap" id="diagram">
+            <defs>
+              <filter id="dglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <radialGradient id="edgeFill"><stop offset="0" stop-color="#fbbf24" stop-opacity=".28"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient>
+            </defs>
+            <g class="d-machine">
+              <rect x="12" y="12" width="320" height="300" rx="18"/>
+              <text x="32" y="44" class="d-title" data-i18n="d.ma">Machine A</text>
+              <rect x="32" y="64" width="280" height="52" rx="10" class="d-box"/>
+              <text x="172" y="86" class="d-t" text-anchor="middle" data-i18n="d.browser">Local browser</text>
+              <text x="172" y="104" class="d-s" text-anchor="middle">→ 127.0.0.1:4317</text>
+              <rect x="32" y="144" width="280" height="56" rx="10" class="d-box d-core"/>
+              <text x="172" y="168" class="d-t" text-anchor="middle">CLAM server</text>
+              <text x="172" y="187" class="d-s" text-anchor="middle">Fastify + SQLite</text>
+              <rect x="32" y="236" width="130" height="56" rx="10" class="d-box"/>
+              <text x="97" y="260" class="d-t" text-anchor="middle" data-i18n="d.omp">OMP agents</text>
+              <text x="97" y="279" class="d-s" text-anchor="middle" data-i18n="d.rpc">RPC over stdio</text>
+              <rect x="182" y="236" width="130" height="56" rx="10" class="d-box"/>
+              <text x="247" y="260" class="d-t" text-anchor="middle">cloudflared</text>
+              <text x="247" y="279" class="d-s" text-anchor="middle">→ 127.0.0.1:4318</text>
+              <path class="d-arrow" d="M172 116V144M97 200V236M247 236V200"/>
+            </g>
+            <g class="d-machine">
+              <rect x="388" y="12" width="320" height="300" rx="18"/>
+              <text x="408" y="44" class="d-title" data-i18n="d.mb">Machine B</text>
+              <rect x="408" y="64" width="280" height="52" rx="10" class="d-box"/>
+              <text x="548" y="86" class="d-t" text-anchor="middle" data-i18n="d.browser">Local browser</text>
+              <text x="548" y="104" class="d-s" text-anchor="middle">→ 127.0.0.1:4317</text>
+              <rect x="408" y="144" width="280" height="56" rx="10" class="d-box d-core"/>
+              <text x="548" y="168" class="d-t" text-anchor="middle">CLAM server</text>
+              <text x="548" y="187" class="d-s" text-anchor="middle">Fastify + SQLite</text>
+              <rect x="408" y="236" width="130" height="56" rx="10" class="d-box"/>
+              <text x="473" y="260" class="d-t" text-anchor="middle">cloudflared</text>
+              <text x="473" y="279" class="d-s" text-anchor="middle">→ 127.0.0.1:4318</text>
+              <rect x="558" y="236" width="130" height="56" rx="10" class="d-box"/>
+              <text x="623" y="260" class="d-t" text-anchor="middle" data-i18n="d.omp">OMP agents</text>
+              <text x="623" y="279" class="d-s" text-anchor="middle" data-i18n="d.rpc">RPC over stdio</text>
+              <path class="d-arrow" d="M548 116V144M623 200V236M473 236V200"/>
+            </g>
+
+            <path id="dpA" class="d-link d-tunnel" d="M247 292 C247 360 270 410 308 410"/>
+            <path id="dpB" class="d-link d-tunnel" d="M473 292 C473 360 450 410 412 410"/>
+            <path id="dpS" class="d-link d-signed" d="M312 172 C356 172 340 352 360 352 C380 352 364 172 408 172"/>
+            <path id="dpP" class="d-link d-phone" d="M360 516 L360 462"/>
+
+            <circle cx="360" cy="410" r="86" fill="url(#edgeFill)"/>
+            <circle cx="360" cy="410" r="52" class="d-edge"/>
+            <text x="360" y="406" class="d-t" text-anchor="middle">Cloudflare</text>
+            <text x="360" y="425" class="d-s" text-anchor="middle">edge</text>
+
+            <rect x="302" y="516" width="116" height="64" rx="14" class="d-box d-phonebox"/>
+            <text x="360" y="553" class="d-t" text-anchor="middle" data-i18n="d.phone">Phone</text>
+
+            <g class="d-pkts" filter="url(#dglow)">
+              <circle r="4.5" class="pk-c"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#dpA"/></animateMotion></circle>
+              <circle r="4.5" class="pk-c"><animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#dpB"/></animateMotion></circle>
+              <circle r="4.5" class="pk-v"><animateMotion dur="3.4s" repeatCount="indefinite"><mpath href="#dpS"/></animateMotion></circle>
+              <circle r="4.5" class="pk-v"><animateMotion dur="3.4s" begin="1.7s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#dpS"/></animateMotion></circle>
+              <circle r="4.5" class="pk-a"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#dpP"/></animateMotion></circle>
+            </g>
+
+            <g class="d-legend">
+              <path d="M18 528h28" class="d-tunnel"/><text x="56" y="532" class="d-s" data-i18n="d.l1">outbound tunnel</text>
+              <path d="M18 556h28" class="d-signed"/><text x="56" y="560" class="d-s" data-i18n="d.l2">signed /api/v1 over HTTPS</text>
+              <path d="M466 542h28" class="d-phone"/><text x="502" y="546" class="d-s" data-i18n="d.l3">HTTPS + owner password</text>
+            </g>
+          </svg>
+          <figcaption id="diag-cap" class="sr" data-i18n="d.cap">Two CLAM machines, each with a local browser, the CLAM server (Fastify + SQLite), OMP agents and cloudflared, connected through the Cloudflare edge; a phone reaches the machines through the same edge.</figcaption>
+        </figure>
+      </div>
+
+      <ul class="chips reveal" aria-label="Security">
+        <li><svg class="ic"><use href="#i-shield"/></svg><span data-i18n="chip.1">Binds only to loopback</span></li>
+        <li><svg class="ic"><use href="#i-key"/></svg><span data-i18n="chip.2">Peer keys pinned after fingerprint-verified pairing</span></li>
+        <li><svg class="ic"><use href="#i-swap"/></svg><span data-i18n="chip.3">Capabilities granted per direction</span></li>
+        <li><svg class="ic"><use href="#i-server"/></svg><span data-i18n="chip.4">Secrets in the OS keychain</span></li>
+        <li><svg class="ic"><use href="#i-cloud"/></svg><span data-i18n="chip.5">No ports opened</span></li>
+      </ul>
+      <div class="how-foot reveal">
+        <p class="fine" data-i18n="how.note">Cloudflare terminates TLS. Requests are Ed25519-signed for integrity but not end-to-end encrypted (<a href="https://github.com/conglt98/clam/blob/main/docs/security.md" rel="noopener">docs/security.md</a>).</p>
+        <a class="btn btn-glass magnetic" href="architecture.html"><span data-i18n="how.cta">Explore the interactive architecture</span><svg class="ic"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCREENSHOTS ============ -->
+  <section class="section" id="screens" aria-labelledby="screens-title">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="kicker" data-i18n="scr.kicker">Screenshots</p>
+        <h2 id="screens-title" data-i18n="scr.title">Desktop and phone, <span class="grad">dark and light.</span></h2>
+      </header>
+      <div class="gallery" id="gallery">
+        <figure class="shot tilt reveal">
+          <button type="button" class="shot-btn" data-full="screenshots/chat-desktop-dark.webp" aria-label="Open screenshot: Agent session">
+            <img src="screenshots/chat-desktop-dark.webp" loading="lazy" width="2400" height="1500" alt="Agent session, dark theme" data-i18n-attr="alt:alt.s1">
+            <span class="glare" aria-hidden="true"></span><span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-expand"/></svg></span>
+          </button>
+          <figcaption data-i18n="cap.s1"><b>Agent session</b> — rich output and the right panel (dark)</figcaption>
+        </figure>
+        <figure class="shot tilt reveal">
+          <button type="button" class="shot-btn" data-full="screenshots/chat-desktop-light.webp" aria-label="Open screenshot: Light theme">
+            <img src="screenshots/chat-desktop-light.webp" loading="lazy" width="2400" height="1500" alt="Session with a Mermaid sequence diagram and the Changes panel, light theme" data-i18n-attr="alt:alt.s2">
+            <span class="glare" aria-hidden="true"></span><span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-expand"/></svg></span>
+          </button>
+          <figcaption data-i18n="cap.s2"><b>Light theme</b> — Mermaid diagram and uncommitted git changes</figcaption>
+        </figure>
+        <figure class="shot tilt reveal">
+          <button type="button" class="shot-btn" data-full="screenshots/group-chat-desktop-dark.webp" aria-label="Open screenshot: Group chat">
+            <img src="screenshots/group-chat-desktop-dark.webp" loading="lazy" width="2400" height="1500" alt="Group chat between two machines" data-i18n-attr="alt:alt.s3">
+            <span class="glare" aria-hidden="true"></span><span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-expand"/></svg></span>
+          </button>
+          <figcaption data-i18n="cap.s3"><b>Group chat</b> — one thread, an agent per machine</figcaption>
+        </figure>
+        <figure class="shot tilt reveal">
+          <button type="button" class="shot-btn" data-full="screenshots/machines-light.webp" aria-label="Open screenshot: Machines">
+            <img src="screenshots/machines-light.webp" loading="lazy" width="2400" height="1500" alt="Machines page with a paired machine" data-i18n-attr="alt:alt.s4">
+            <span class="glare" aria-hidden="true"></span><span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-expand"/></svg></span>
+          </button>
+          <figcaption data-i18n="cap.s4"><b>Machines</b> — a paired second machine</figcaption>
+        </figure>
+        <figure class="shot tilt reveal">
+          <button type="button" class="shot-btn" data-full="screenshots/system-monitor-dark.webp" aria-label="Open screenshot: System monitor">
+            <img src="screenshots/system-monitor-dark.webp" loading="lazy" width="2400" height="1500" alt="System page with gauges and top apps" data-i18n-attr="alt:alt.s5">
+            <span class="glare" aria-hidden="true"></span><span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-expand"/></svg></span>
+          </button>
+          <figcaption data-i18n="cap.s5"><b>System monitor</b> — gauges and top apps</figcaption>
+        </figure>
+        <figure class="shot tilt reveal">
+          <button type="button" class="shot-btn" data-full="screenshots/terminal-dark.webp" aria-label="Open screenshot: Terminal">
+            <img src="screenshots/terminal-dark.webp" loading="lazy" width="2400" height="1500" alt="Terminal page with a shell prompt" data-i18n-attr="alt:alt.s6">
+            <span class="glare" aria-hidden="true"></span><span class="zoom" aria-hidden="true"><svg class="ic"><use href="#i-expand"/></svg></span>
+          </button>
+          <figcaption data-i18n="cap.s6"><b>Terminal</b> — a real shell on the machine</figcaption>
+        </figure>
+      </div>
+
+      <div class="phones">
+        <figure class="shot phone tilt reveal">
+          <button type="button" class="shot-btn" data-full="screenshots/phone-chat-dark.webp" aria-label="Open screenshot: Phone chat">
+            <img src="screenshots/phone-chat-dark.webp" loading="lazy" width="1320" height="2868" alt="Chat on a phone, dark theme" data-i18n-attr="alt:alt.p1">
+            <span class="glare" aria-hidden="true"></span>
+          </button>
+          <figcaption data-i18n="cap.p1"><b>Phone</b> — chat (dark)</figcaption>
+        </figure>
+        <figure class="shot phone tilt reveal">
+          <button type="button" class="shot-btn" data-full="screenshots/phone-group-chat-light.webp" aria-label="Open screenshot: Phone group chat">
+            <img src="screenshots/phone-group-chat-light.webp" loading="lazy" width="1320" height="2868" alt="Group chat on a phone, light theme" data-i18n-attr="alt:alt.p2">
+            <span class="glare" aria-hidden="true"></span>
+          </button>
+          <figcaption data-i18n="cap.p2"><b>Phone</b> — group chat (light)</figcaption>
+        </figure>
+        <figure class="shot phone tilt reveal">
+          <button type="button" class="shot-btn" data-full="screenshots/phone-runtime-dark.webp" aria-label="Open screenshot: Phone Runtime tab">
+            <img src="screenshots/phone-runtime-dark.webp" loading="lazy" width="1320" height="2868" alt="Runtime tab on a phone, dark theme" data-i18n-attr="alt:alt.p3">
+            <span class="glare" aria-hidden="true"></span>
+          </button>
+          <figcaption data-i18n="cap.p3"><b>Phone</b> — Runtime tab (dark)</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COMPARE ============ -->
+  <section class="section" id="compare" aria-labelledby="cmp-title">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="kicker" data-i18n="cmp.kicker">Comparison</p>
+        <h2 id="cmp-title" data-i18n="cmp.title">How CLAM <span class="grad">compares</span></h2>
+        <p class="sub" data-i18n="cmp.sub">Most AI coding agents in 2026 either run in a vendor's cloud sandbox or run on one computer and send remote access through the vendor's relay. CLAM is self-hosted and MIT-licensed. It turns <em>several</em> of your own machines into one agent team that talks machine-to-machine over your own Cloudflare Tunnels, with no CLAM server in between.</p>
+      </header>
+
+      <div class="table-wrap card reveal" tabindex="0" role="region" aria-labelledby="cmp-title">
+        <table class="cmp">
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr" data-i18n="cmp.tool">Tool</span></th>
+              <th scope="col" data-i18n="cmp.h1">Runs on yours</th>
+              <th scope="col" data-i18n="cmp.h2">Self-hosted path</th>
+              <th scope="col" data-i18n="cmp.h3">Multi-machine</th>
+              <th scope="col">Handoff / takeover</th>
+              <th scope="col" data-i18n="cmp.h5">Phone</th>
+              <th scope="col" data-i18n="cmp.h6">Any model</th>
+              <th scope="col">License</th>
+              <th scope="col" data-i18n="cmp.h8">Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="me">
+              <th scope="row">CLAM</th>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span><sup>1</sup></td>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td>MIT</td>
+              <td><span data-i18n="c.free">Free</span><sup>2</sup></td>
+            </tr>
+            <tr>
+              <th scope="row">Claude Code</th>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td><i class="m p"></i><span class="sr" data-i18n="c.p">partial</span></td>
+              <td><i class="m p"></i><span class="sr" data-i18n="c.p">partial</span></td>
+              <td><i class="m p"></i><span class="sr" data-i18n="c.p">partial</span></td>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td><i class="m n"></i><span class="sr" data-i18n="c.n">no</span></td>
+              <td>Proprietary</td>
+              <td data-i18n="c.sub">Sub / API</td>
+            </tr>
+            <tr>
+              <th scope="row">OpenAI Codex</th>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td><i class="m p"></i><span class="sr" data-i18n="c.p">partial</span></td>
+              <td><i class="m u"></i><span class="sr" data-i18n="c.u">not found in public docs</span></td>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td><i class="m p"></i><span class="sr" data-i18n="c.p">partial</span></td>
+              <td>Apache-2.0 (CLI)</td>
+              <td data-i18n="c.sub">Sub / API</td>
+            </tr>
+            <tr>
+              <th scope="row">Cursor</th>
+              <td><i class="m p"></i><span class="sr" data-i18n="c.p">partial</span></td>
+              <td><i class="m n"></i><span class="sr" data-i18n="c.n">no</span></td>
+              <td><i class="m u"></i><span class="sr" data-i18n="c.u">not found in public docs</span></td>
+              <td><i class="m p"></i><span class="sr" data-i18n="c.p">partial</span></td>
+              <td><i class="m p"></i><span class="sr" data-i18n="c.p">partial</span></td>
+              <td><i class="m p"></i><span class="sr" data-i18n="c.p">partial</span></td>
+              <td>Proprietary</td>
+              <td data-i18n="c.pr200">$0–200/mo</td>
+            </tr>
+            <tr>
+              <th scope="row">GitHub Copilot</th>
+              <td><i class="m p"></i><span class="sr" data-i18n="c.p">partial</span></td>
+              <td><i class="m n"></i><span class="sr" data-i18n="c.n">no</span></td>
+              <td><i class="m u"></i><span class="sr" data-i18n="c.u">not found in public docs</span></td>
+              <td><i class="m p"></i><span class="sr" data-i18n="c.p">partial</span></td>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td><i class="m p"></i><span class="sr" data-i18n="c.p">partial</span></td>
+              <td>Proprietary</td>
+              <td data-i18n="c.pr100">$0–100/mo + credits</td>
+            </tr>
+            <tr>
+              <th scope="row">Devin</th>
+              <td><i class="m p"></i><span class="sr" data-i18n="c.p">partial</span></td>
+              <td><i class="m n"></i><span class="sr" data-i18n="c.n">no</span></td>
+              <td><i class="m u"></i><span class="sr" data-i18n="c.u">not found in public docs</span></td>
+              <td><i class="m u"></i><span class="sr" data-i18n="c.u">not found in public docs</span></td>
+              <td><i class="m u"></i><span class="sr" data-i18n="c.u">not found in public docs</span></td>
+              <td><i class="m p"></i><span class="sr" data-i18n="c.p">partial</span></td>
+              <td>Proprietary</td>
+              <td data-i18n="c.pr200">$0–200/mo</td>
+            </tr>
+            <tr>
+              <th scope="row">OpenHands</th>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td><i class="m u"></i><span class="sr" data-i18n="c.u">not found in public docs</span></td>
+              <td><i class="m u"></i><span class="sr" data-i18n="c.u">not found in public docs</span></td>
+              <td><i class="m u"></i><span class="sr" data-i18n="c.u">not found in public docs</span></td>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td>MIT</td>
+              <td data-i18n="c.oh">Free · Teams $500/mo</td>
+            </tr>
+            <tr>
+              <th scope="row">Conductor</th>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td><i class="m p"></i><span class="sr" data-i18n="c.p">partial</span></td>
+              <td><i class="m p"></i><span class="sr" data-i18n="c.p">partial</span></td>
+              <td><i class="m u"></i><span class="sr" data-i18n="c.u">not found in public docs</span></td>
+              <td><i class="m p"></i><span class="sr" data-i18n="c.p">partial</span></td>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td>Proprietary</td>
+              <td data-i18n="c.pr60">$0–60/mo</td>
+            </tr>
+            <tr>
+              <th scope="row">Vibe Kanban · Claude Squad</th>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td><i class="m u"></i><span class="sr" data-i18n="c.u">not found in public docs</span></td>
+              <td><i class="m u"></i><span class="sr" data-i18n="c.u">not found in public docs</span></td>
+              <td><i class="m u"></i><span class="sr" data-i18n="c.u">not found in public docs</span></td>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td>Apache-2.0 · AGPL-3.0</td>
+              <td data-i18n="c.free">Free</td>
+            </tr>
+            <tr>
+              <th scope="row">Goose</th>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td><i class="m u"></i><span class="sr" data-i18n="c.u">not found in public docs</span></td>
+              <td><i class="m u"></i><span class="sr" data-i18n="c.u">not found in public docs</span></td>
+              <td><i class="m u"></i><span class="sr" data-i18n="c.u">not found in public docs</span></td>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td>Apache-2.0</td>
+              <td data-i18n="c.free">Free</td>
+            </tr>
+            <tr>
+              <th scope="row">SSH + tmux + Tailscale</th>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td><i class="m p"></i><span class="sr" data-i18n="c.p">partial</span></td>
+              <td><i class="m n"></i><span class="sr" data-i18n="c.n">no</span></td>
+              <td><i class="m n"></i><span class="sr" data-i18n="c.n">no</span></td>
+              <td><i class="m p"></i><span class="sr" data-i18n="c.p">partial</span></td>
+              <td><i class="m y"></i><span class="sr" data-i18n="c.y">yes</span></td>
+              <td data-i18n="c.mixed">mixed</td>
+              <td data-i18n="c.free">Free</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cmp-notes reveal">
+        <p class="legend" aria-hidden="true"><span><i class="m y"></i><span data-i18n="c.y">yes</span></span><span><i class="m p"></i><span data-i18n="c.p">partial</span></span><span><i class="m n"></i><span data-i18n="c.n">no</span></span><span><i class="m u"></i><span data-i18n="c.u">not found in public docs</span></span></p>
+        <p class="fine" data-i18n="cmp.defs"><strong>Runs on yours</strong>: the agent's tools run on hardware you own. <strong>Self-hosted path</strong>: sessions don't go through, and aren't stored by, the tool vendor's cloud (model API calls not counted). <strong>Multi-machine</strong>: agents on different machines work together. <strong>Handoff / takeover</strong>: running work moves to another machine. <strong>Phone</strong>: you can reach your own machine's agent from a phone. <strong>Any model</strong>: you choose the provider or use your own key or subscription.</p>
+        <p class="fine" data-i18n="cmp.fn"><sup>1</sup> Traffic between machines and from your phone goes through <em>your own</em> Cloudflare account. Cloudflare terminates TLS. Requests are Ed25519-signed for integrity but not end-to-end encrypted. <sup>2</sup> You pay your model provider. A Cloudflare account and your own domain are optional (you need them for a stable address).</p>
+        <p class="fine" data-i18n="cmp.asof">Comparison as of November 2026, based on public docs. Products change fast. Corrections are welcome as a PR. Sources and the reasons behind every “partial” cell are in the <a href="https://github.com/conglt98/clam#how-clam-compares" rel="noopener">README</a>.</p>
+      </div>
+
+      <details class="fit card reveal">
+        <summary><span data-i18n="fit.t">When another tool is the better fit</span><svg class="ic"><use href="#i-down"/></svg></summary>
+        <ul>
+          <li data-i18n="fit.1"><strong>You want agents to keep working while every computer you own is off</strong>, or to run many tasks in parallel on managed compute. Codex cloud, Cursor Cloud Agents, GitHub Copilot cloud sandboxes and Devin offer managed sandboxes. CLAM runs only on machines you keep powered on.</li>
+          <li data-i18n="fit.2"><strong>You need enterprise controls</strong> such as SSO/SAML, RBAC, audit logs, SOC 2 or vendor support. Copilot, Cursor, Devin, Conductor and OpenHands Teams offer them. CLAM has one owner password per machine.</li>
+          <li data-i18n="fit.3"><strong>You need a mature, cross-platform product today.</strong> CLAM is early-stage. It is developed and tested on macOS (Apple Silicon), Linux is tested only in the Docker bench, and Windows is untested.</li>
+          <li data-i18n="fit.4"><strong>You work on one machine and just want parallel agents in git worktrees.</strong> Conductor, Vibe Kanban or Claude Squad are lighter, as are the built-in worktree modes of Claude Code and Codex.</li>
+          <li data-i18n="fit.5"><strong>You can't use Cloudflare, or you want a specific agent CLI.</strong> Pairing machines in CLAM requires Cloudflare Tunnel, and the only agent runtime today is OMP (the runtime interface is pluggable). Claude Code Remote Control, the Codex app's remote connections or Tailscale may fit better.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============ INSTALL ============ -->
+  <section class="section" id="install" aria-labelledby="inst-title">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <p class="kicker" data-i18n="inst.kicker">Quick start</p>
+        <h2 id="inst-title" data-i18n="inst.title">Up and running in <span class="grad">six commands.</span></h2>
+      </header>
+      <div class="install">
+        <div class="term card reveal">
+          <div class="term-bar">
+            <i></i><i></i><i></i><span>bash</span>
+            <button type="button" class="copy" data-copy="quick" aria-label="Copy commands" data-i18n-attr="aria-label:copy.aria">
+              <svg class="ic ic-copy"><use href="#i-copy"/></svg><svg class="ic ic-ok"><use href="#i-check"/></svg><span class="copy-t" data-i18n="copy">Copy</span>
+            </button>
+          </div>
+<pre id="quick"><code><span class="line"><span class="cmd">curl -fsSL https://omp.sh/install | sh</span>   <span class="cm" data-i18n="code.c1"># the agent runtime; then `omp login`</span></span>
+<span class="line"><span class="cmd">git clone https://github.com/conglt98/clam.git</span></span>
+<span class="line"><span class="cmd">cd clam</span></span>
+<span class="line"><span class="cmd">pnpm install</span></span>
+<span class="line"><span class="cmd">pnpm build</span></span>
+<span class="line"><span class="cmd">pnpm start</span>   <span class="cm"># → http://127.0.0.1:4317</span></span></code></pre>
+        </div>
+        <div class="install-side reveal">
+          <p data-i18n="inst.req">Needs <strong>Node ≥ 22.12</strong>, <strong>pnpm 11</strong> and <strong>git ≥ 2.38</strong> — see <a href="https://github.com/conglt98/clam#installation" rel="noopener">Installation</a> for per-OS steps, then <a href="https://github.com/conglt98/clam#first-time-setup" rel="noopener">First-time setup</a>.</p>
+          <p class="fine" data-i18n="inst.plat">macOS (Apple Silicon) is the platform CLAM is developed and tested on. Linux runs in the Docker test bench (Debian, Node 24); a native Linux install uses the same commands but was not run by the maintainer. Windows is not tested.</p>
+        </div>
+      </div>
+
+      <h3 class="mini-title reveal" data-i18n="sec.title">Connect a second machine</h3>
+      <ol class="flow">
+        <li class="card glow-card reveal">
+          <span class="flow-n">1</span>
+          <h4 data-i18n="sec.1.t">Give each machine a public address</h4>
+          <p data-i18n="sec.1.d"><strong>Settings → Cloudflare Tunnel</strong>: a <em>quick tunnel</em> to try it out (no account), or a <em>named tunnel</em> with your own domain for a stable address.</p>
+        </li>
+        <li class="card glow-card reveal">
+          <span class="flow-n">2</span>
+          <h4 data-i18n="sec.2.t">Pair: invite, join, verify, approve</h4>
+          <p data-i18n="sec.2.d">A creates a one-time code; B looks A up, compares the fingerprint and joins; A compares B's fingerprint, chooses the access and approves.</p>
+        </li>
+        <li class="card glow-card reveal">
+          <span class="flow-n">3</span>
+          <h4 data-i18n="sec.3.t">Use it from your phone</h4>
+          <p data-i18n="sec.3.d">Set an owner password and switch on remote access at the machine itself, then open its domain on the phone and add it to the home screen.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ FINAL CTA ============ -->
+  <section class="final" aria-labelledby="final-title">
+    <div class="wrap final-inner reveal">
+      <h2 id="final-title" data-i18n="final.title">Turn your computers into <span class="grad">an AI team.</span></h2>
+      <p class="sub" data-i18n="final.sub">Free and MIT-licensed. You pay only your model provider.</p>
+      <div class="cta cta-center">
+        <a class="btn btn-primary magnetic" href="https://github.com/conglt98/clam" rel="noopener"><svg class="ic"><use href="#i-github"/></svg><span data-i18n="cta.github">View on GitHub</span></a>
+        <a class="btn btn-glass magnetic" href="#install"><span data-i18n="cta.start">Get started</span><svg class="ic"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap foot">
+    <div class="foot-brand">
+      <a class="brand" href="#top"><img src="favicon.svg" width="26" height="26" alt=""><span>CLAM</span></a>
+      <p data-i18n="foot.tag">CL Agent Mesh — distributed AI agents, one shared workspace.</p>
+    </div>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="https://github.com/conglt98/clam" rel="noopener">GitHub</a>
+      <a href="https://github.com/conglt98/clam#readme" rel="noopener" data-i18n-attr="href:href.readme">README</a>
+      <a href="architecture.html" data-i18n="cta.arch">Architecture</a>
+      <a href="https://github.com/conglt98/clam/blob/main/docs/security.md" rel="noopener" data-i18n="foot.sec">Security</a>
+      <a href="https://github.com/conglt98/clam#contributing" rel="noopener" data-i18n="foot.contrib">Contributing</a>
+      <a href="https://github.com/can1357/oh-my-pi" rel="noopener">OMP</a>
+    </nav>
+    <p class="foot-legal" data-i18n="foot.legal">Released under the <a href="https://github.com/conglt98/clam/blob/main/LICENSE" rel="noopener">MIT License</a>. Copyright (c) 2026 Cong Le.</p>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="Screenshot viewer">
+  <div class="lb-inner">
+    <img alt="" id="lb-img">
+    <p class="lb-cap" id="lb-cap"></p>
+  </div>
+  <button type="button" class="lb-btn lb-close" aria-label="Close" data-i18n-attr="aria-label:lb.close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <button type="button" class="lb-btn lb-prev" aria-label="Previous" data-i18n-attr="aria-label:lb.prev"><svg class="ic"><use href="#i-left"/></svg></button>
+  <button type="button" class="lb-btn lb-next" aria-label="Next" data-i18n-attr="aria-label:lb.next"><svg class="ic"><use href="#i-right"/></svg></button>
+</dialog>
+</body>
+</html>

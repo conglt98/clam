@@ -18,6 +18,7 @@
 </p>
 
 <p>
+  <a href="https://conglt98.github.io/clam/?lang=vi"><strong>Trang web</strong></a> ·
   <a href="#bắt-đầu-nhanh">Bắt đầu nhanh</a> ·
   <a href="#ảnh-chụp-màn-hình">Ảnh chụp màn hình</a> ·
   <a href="#kiến-trúc">Kiến trúc</a> ·
