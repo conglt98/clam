@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { i18nMsg, type AskAnswer, type AskQuestion, type MessagesPage, type RuntimeState, type RuntimeStatus, type SessionEvent, type SessionLiveState, type SessionStats, type Subagent, type SubagentMessagesPage } from "@clam/contracts";
+import { i18nMsg, type AskAnswer, type AskQuestion, type MessagesPage, type RuntimeState, type RuntimeStatus, type SessionEvent, type SessionLiveState, type SessionStats, type Subagent, type SubagentMessagesPage, type UiFormData } from "@clam/contracts";
 import {
 	AgentRuntimeError,
 	type HostToolProvider,
@@ -16,7 +16,7 @@ import {
 	type UiResponseBody,
 	type UsageDelta,
 } from "../types.ts";
-import { OmpEventMapper } from "./events.ts";
+import { formControlNames, OmpEventMapper } from "./events.ts";
 import { HostToolDispatcher, validateHostToolDefinitions, type WireHostToolDefinition } from "./host-tools.ts";
 import { isRecord, type OmpFrame, type OmpResponseFrame } from "./frames.ts";
 import { toLiveState, toSessionStats } from "./messages.ts";
@@ -920,6 +920,11 @@ export class OmpSessionRuntime implements RuntimeSession {
 		let answers: AskAnswer[] | undefined;
 		if (body.value === null) {
 			frame = { type: "extension_ui_response", id: pending.requestId, cancelled: true };
+		} else if (pending.method === "form") {
+			if (body.data === undefined) throw new AgentRuntimeError("invalid_argument", "A form needs `data`: the value of each control, by name");
+			frame = { type: "extension_ui_response", id: pending.requestId, data: validateFormData(pending.html ?? "", body.data) };
+		} else if (body.data !== undefined) {
+			throw new AgentRuntimeError("invalid_argument", `Requests of kind "${pending.method}" do not take \`data\``);
 		} else if (pending.method === "ask") {
 			if (body.answers === undefined) throw new AgentRuntimeError("invalid_argument", "A question needs `answers`, one entry per question");
 			answers = validateAskAnswers(pending.questions ?? [], body.answers);
@@ -1063,6 +1068,17 @@ export function validateAskAnswers(questions: AskQuestion[], answers: AskAnswer[
 		}
 		return { id: question.id, selectedOptions: answer.selectedOptions, ...(customInput === "" ? {} : { customInput }) };
 	});
+}
+
+/**
+ * OMP drops a form request before it reads the answer, so an answer it refuses fails the agent's `ask` with no second try:
+ * refuse here what it would (a name the form does not declare).
+ */
+export function validateFormData(html: string, data: UiFormData): UiFormData {
+	const names = formControlNames(html);
+	const unknown = Object.keys(data).filter((name) => !names.has(name));
+	if (unknown.length > 0) throw new AgentRuntimeError("invalid_argument", `The form has no control named ${unknown.map((n) => `"${n}"`).join(", ")}`, { unknown });
+	return data;
 }
 
 /** `provider/id` -> parts. The provider is everything before the first slash; ids may contain slashes. A `:thinking` suffix is not part of the id. */

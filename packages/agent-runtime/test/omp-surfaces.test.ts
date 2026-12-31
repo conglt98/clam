@@ -394,6 +394,38 @@ describe("ask and subagents against the fake omp", { timeout: 120_000 }, () => {
 		expect(events.find((e) => e.type === "tool_end" && e.toolCallId === "call_fake_ask")).toMatchObject({ toolDetails: { results: [{ id: "db" }, { id: "features" }] } });
 	});
 
+	it("answers an OMP 19 form ask with the controls' values by name", async () => {
+		const { supervisor, events } = create();
+		const session = await supervisor.open(spec("form"));
+		await session.prompt({ message: "__form__", clientId: "c1" });
+		await waitFor(() => session.pendingUiRequests().length === 1, "form request");
+		const request = session.pendingUiRequests()[0];
+		expect(request).toMatchObject({ method: "form", title: "Sessions live in memory & are lost on restart." });
+		expect(request?.html).toContain('name="store"');
+		const id = request?.requestId ?? "";
+
+		// A name the form does not declare would fail the agent's ask for good: refused here, the request stays open.
+		await expect(session.respondToUiRequest({ requestId: id, data: { store: "sqlite", color: "red" } })).rejects.toMatchObject({ code: "invalid_argument", details: { unknown: ["color"] } });
+		await expect(session.respondToUiRequest({ requestId: id, answers: [] })).rejects.toMatchObject({ code: "invalid_argument" });
+		expect(session.pendingUiRequests()).toHaveLength(1);
+
+		await session.respondToUiRequest({ requestId: id, data: { store: "Postgres", ttl_days: 7 } });
+		await waitFor(() => commands().some((c) => c.frame?.type === "extension_ui_response"), "answer frame");
+		expect(commands().find((c) => c.frame?.type === "extension_ui_response")?.frame).toEqual({ type: "extension_ui_response", id, data: { store: "Postgres", ttl_days: 7 } });
+		expect(events).toContainEqual({ type: "ui_request_resolved", requestId: id, outcome: "answered" });
+		await waitFor(() => events.some((e) => e.type === "settled"), "settled");
+		// The tool card gets the display answers; card notes (which can carry images) are not passed on.
+		expect(events.find((e) => e.type === "tool_end" && e.toolCallId === "call_fake_form")).toMatchObject({
+			toolDetails: {
+				answers: [
+					{ name: "store", question: "Session store", answer: "Other: Postgres" },
+					{ name: "ttl_days", question: "Session lifetime (days)", answer: "7" },
+				],
+			},
+		});
+		expect(JSON.stringify(events.find((e) => e.type === "tool_end" && e.toolCallId === "call_fake_form"))).not.toContain("AAAA");
+	});
+
 	it("cancels an ask request by sending cancelled", async () => {
 		const { supervisor, events } = create();
 		const session = await supervisor.open(spec("ask-cancel"));

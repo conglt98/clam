@@ -768,6 +768,8 @@ export async function runRpc(argv, env) {
 	let subLevel = "off";
 	const subagents = new Map();
 
+	const FORM_HTML =
+		'<form><p>Sessions live in memory &amp; are lost on restart.</p><fieldset><legend>Session store</legend><label><input type="radio" name="store" value="sqlite" checked> SQLite</label><label><input type="radio" name="store" value="redis"> Redis</label></fieldset><label>Session lifetime (days) <input type="number" name="ttl_days" value="30"></label></form>';
 	const ASK_QUESTIONS = [
 		{ id: "db", question: "Which database?", header: "Database", options: [{ label: "Postgres", description: "Relational" }, { label: "SQLite", description: "Embedded", preview: "```sql\nselect 1;\n```" }], recommended: 1 },
 		{ id: "features", question: "Which features?", header: "Features", options: [{ label: "Auth" }, { label: "Billing" }, { label: "Search" }], multi: true },
@@ -914,6 +916,37 @@ export async function runRpc(argv, env) {
 		return { callMessage, toolResult, text: result.content[0].text };
 	}
 
+	/** OMP 19's `ask`: one HTML form (`method: "form"`), answered with `data` (control name → value); details carry display answers. */
+	async function runFormTool() {
+		const toolCall = { type: "toolCall", id: "call_fake_form", name: "ask", arguments: { html: FORM_HTML }, intent: "Asking the user" };
+		const callMessage = assistantMessage([toolCall], "toolUse");
+		forward({ type: "message_start", message: callMessage });
+		await pause();
+		record(callMessage);
+		forward({ type: "message_end", message: callMessage });
+		const uiId = emitUiRequest({ method: "form", html: FORM_HTML });
+		forward({ type: "tool_execution_start", toolCallId: toolCall.id, toolName: "ask", args: toolCall.arguments, intent: toolCall.intent });
+		const response = await waitForUi(uiId);
+		log({ kind: "form_answer", response });
+		let result;
+		if (response.cancelled) {
+			result = { content: [{ type: "text", text: "Ask tool was cancelled by the user" }], details: { answers: [] } };
+		} else {
+			const data = response.data ?? {};
+			const answers = [
+				{ name: "store", question: "Session store", answer: data.store === "sqlite" ? "SQLite" : data.store === "redis" ? "Redis" : data.store ? `Other: ${data.store}` : "" },
+				{ name: "ttl_days", question: "Session lifetime (days)", answer: data.ttl_days === undefined ? "" : String(data.ttl_days) },
+			];
+			result = { content: [{ type: "text", text: `User answers:\n${JSON.stringify(data)}` }], details: { answers, notes: [{ name: "store", question: "Session store", option: "sqlite", text: "a note", images: [{ type: "image", data: "AAAA", mimeType: "image/png" }] }] } };
+		}
+		forward({ type: "tool_execution_end", toolCallId: toolCall.id, toolName: "ask", result, isError: false });
+		const toolResult = { role: "toolResult", toolCallId: toolCall.id, toolName: "ask", content: result.content, details: result.details, isError: false, timestamp: Date.now() };
+		forward({ type: "message_start", message: toolResult });
+		record(toolResult);
+		forward({ type: "message_end", message: toolResult });
+		return { callMessage, toolResult, text: result.content[0].text };
+	}
+
 	async function executePrompt(id, text, images = []) {
 		const runMessages = [];
 		let status = "completed";
@@ -1024,8 +1057,8 @@ export async function runRpc(argv, env) {
 			last = await streamText(wordDeltas(`FAKE: approval ${chosen}`));
 			runMessages.push(last);
 			forward({ type: "turn_end", message: last, toolResults: [] });
-		} else if (text === "__ask__" || text === "__ask_timeout__") {
-			const asked = await runAskTool(text === "__ask_timeout__" ? Number(env.FAKE_OMP_ASK_TIMEOUT_MS ?? 400) : 0);
+		} else if (text === "__ask__" || text === "__ask_timeout__" || text === "__form__") {
+			const asked = text === "__form__" ? await runFormTool() : await runAskTool(text === "__ask_timeout__" ? Number(env.FAKE_OMP_ASK_TIMEOUT_MS ?? 400) : 0);
 			runMessages.push(asked.callMessage, asked.toolResult);
 			forward({ type: "turn_end", message: asked.callMessage, toolResults: [asked.toolResult] });
 			forward({ type: "turn_start" });

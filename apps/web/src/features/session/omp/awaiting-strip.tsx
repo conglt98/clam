@@ -37,7 +37,7 @@ export function useAwaiting(mirrorSessionId: string | null | undefined): NonNull
 export function AwaitingStrip({ mirrorSessionId, driverName, driverUrl, className }: { mirrorSessionId: string | null | undefined; driverName: string; driverUrl: string | null; className?: string }) {
 	const awaiting = useAwaiting(mirrorSessionId);
 	if (!awaiting) return null;
-	const approval = awaiting.method !== "ask";
+	const approval = awaiting.method !== "ask" && awaiting.method !== "form";
 	return (
 		<div role="status" className={cn("animate-slide-up mx-auto flex w-full max-w-[60rem] shrink-0 items-center gap-3 px-3 pt-2 pb-1.5 sm:px-4", className)}>
 			<div className="flex min-h-12 w-full items-center gap-3 rounded-2xl bg-overlay px-3.5 py-2 shadow-pop">

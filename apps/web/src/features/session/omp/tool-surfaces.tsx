@@ -8,6 +8,7 @@ import { Button } from "@/ui/button";
 import type { SessionStream, ToolRec } from "../stream-store.ts";
 import type { ToolBlock } from "../tool-card.tsx";
 import { describeWireAnswer } from "./ask-model.ts";
+import { formQuestions, parseForm } from "./form-model.ts";
 import { questionLabel } from "./ask-card.tsx";
 import { answererLabel, type OmpStore, useOmpState, useOptionalOmpStore } from "./omp-store.ts";
 import { type ChangeKind, planStats, todoChange } from "./plan-model.ts";
@@ -57,6 +58,24 @@ function answersOf(details: unknown): { list: AskAnswer[]; timedOut: boolean } |
 	return list.length > 0 ? { list, timedOut } : null;
 }
 
+/** OMP 19: `{ answers: [{ name, question, answer }], timedOut? }` (`answer` is display text, "" = left unanswered). */
+function formAnswersOf(details: unknown): { list: { question: string; answer: string }[]; timedOut: boolean } | null {
+	if (!details || typeof details !== "object" || !("answers" in details) || !Array.isArray(details.answers)) return null;
+	const list = details.answers.flatMap((a: unknown) =>
+		a && typeof a === "object" && "question" in a && typeof a.question === "string" ? [{ question: a.question, answer: "answer" in a && typeof a.answer === "string" ? a.answer : "" }] : [],
+	);
+	return list.length > 0 ? { list, timedOut: "timedOut" in details && details.timedOut === true } : null;
+}
+
+/** One line of the card: what was asked, and what came back (or the options while it waits). */
+interface AskRow {
+	key: string;
+	label: string;
+	question: string;
+	answer?: string[];
+	options?: string[];
+}
+
 function Chips({ values, tone }: { values: string[]; tone: "accent" | "muted" }) {
 	return (
 		<span className="flex flex-wrap gap-1.5">
@@ -69,18 +88,38 @@ function Chips({ values, tone }: { values: string[]; tone: "accent" | "muted" })
 	);
 }
 
-/** The agent's `ask` call, anchored in the conversation: the questions, then waiting / answered / timed out / skipped. */
+/**
+ * The agent's `ask` call, anchored in the conversation: the questions, then waiting / answered / timed out / skipped. OMP 18
+ * sends `questions[]`; OMP 19 one HTML form (`html`), answered as `details.answers`.
+ */
 function AskToolCard({ store, rec, status, args }: OmpToolSurfaceProps & { store: OmpStore }) {
-	const questions = useMemo(() => questionsOf(args), [args]);
+	const html = args && typeof args === "object" && "html" in args && typeof args.html === "string" ? args.html : null;
+	const questions = useMemo(() => (html === null ? questionsOf(args) : []), [args, html]);
+	const formQs = useMemo(() => (html === null ? [] : formQuestions(parseForm(html))), [html]);
 	const { requests, resolved } = useOmpState(store);
 	const selfNodeId = useNode().data?.id;
-	const answers = useMemo(() => answersOf(rec?.details), [rec?.details]);
+	const answers = useMemo(() => (html === null ? answersOf(rec?.details) : null), [rec?.details, html]);
+	const formAnswers = useMemo(() => (html === null ? null : formAnswersOf(rec?.details)), [rec?.details, html]);
 	const ids = questions.map((q) => q.id).join("\u0000");
-	const pending = status === "running" && requests.some((r) => r.method === "ask");
+	const pending = status === "running" && requests.some((r) => (html === null ? r.method === "ask" : r.method === "form" && r.html === html));
 	// How the matching request ended (an early cancel is also known from the live event).
-	const ended = useMemo(() => [...resolved.values()].reverse().find((r) => r.request.method === "ask" && (r.request.questions ?? []).map((q) => q.id).join("\u0000") === ids), [resolved, ids]);
-	const cancelled = !answers && (status === "error" || status === "interrupted" || ended?.outcome === "cancelled");
-	const state = pending ? "pending" : answers ? (answers.timedOut || ended?.outcome === "timed_out" ? "timed_out" : "answered") : cancelled ? "skipped" : status === "running" || status === "preparing" || status === "queued" ? "pending" : "none";
+	const ended = useMemo(
+		() => [...resolved.values()].reverse().find((r) => (html === null ? r.request.method === "ask" && (r.request.questions ?? []).map((q) => q.id).join("\u0000") === ids : r.request.method === "form" && r.request.html === html)),
+		[resolved, ids, html],
+	);
+	const got = answers ?? formAnswers;
+	const cancelled = !got && (status === "error" || status === "interrupted" || ended?.outcome === "cancelled");
+	const state = pending ? "pending" : got ? (got.timedOut || ended?.outcome === "timed_out" ? "timed_out" : "answered") : cancelled ? "skipped" : status === "running" || status === "preparing" || status === "queued" ? "pending" : "none";
+	const rows: AskRow[] =
+		html === null
+			? questions.map((q, i) => {
+					const a = answers?.list[i];
+					return { key: q.id, label: questionLabel(q, i), question: q.question, ...(a ? { answer: describeWireAnswer(a) } : state === "pending" && q.options.length > 0 ? { options: q.options.map((o) => o.label) } : {}) };
+				})
+			: formAnswers
+				? formAnswers.list.map((a, i) => ({ key: `a${i}`, label: t("Question {number}", { number: i + 1 }), question: a.question, answer: a.answer ? [a.answer] : [t("No answer")] }))
+				: formQs.map((q, i) => ({ key: `q${i}`, label: t("Question {number}", { number: i + 1 }), question: q }));
+	const count = rows.length;
 
 	return (
 		<div data-ask-state={state} className="max-w-3xl overflow-hidden rounded-xl bg-surface-1 shadow-[inset_0_0_0_1px_var(--border)]">
@@ -88,7 +127,7 @@ function AskToolCard({ store, rec, status, args }: OmpToolSurfaceProps & { store
 				<span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">
 					<MessageCircleQuestion className="size-3.5" />
 				</span>
-				<span className="text-[13px] font-semibold">{questions.length > 1 ? t("{count} questions", { count: questions.length }) : t("Question")}</span>
+				<span className="text-[13px] font-semibold">{count > 1 ? t("{count} questions", { count }) : t("Question")}</span>
 				<span className="flex-1" />
 				{state === "pending" ? (
 					<>
@@ -113,22 +152,17 @@ function AskToolCard({ store, rec, status, args }: OmpToolSurfaceProps & { store
 					</span>
 				) : null}
 			</div>
-			<ul className="divide-y border-t">
-				{questions.map((q, i) => {
-					const a = answers?.list[i];
-					return (
-						<li key={q.id} className="flex flex-col gap-1 px-3 py-2.5">
-							<span className="text-2xs font-medium uppercase tracking-wider text-subtle">{questionLabel(q, i)}</span>
-							<span className="break-words text-[13px]">{q.question}</span>
-							{a ? (
-								<Chips values={describeWireAnswer(a)} tone="accent" />
-							) : state === "pending" && q.options.length > 0 ? (
-								<Chips values={q.options.map((o) => o.label)} tone="muted" />
-							) : null}
+			{rows.length > 0 ? (
+				<ul className="divide-y border-t">
+					{rows.map((row) => (
+						<li key={row.key} className="flex flex-col gap-1 px-3 py-2.5">
+							{html === null || count > 1 ? <span className="text-2xs font-medium uppercase tracking-wider text-subtle">{row.label}</span> : null}
+							<span className="break-words text-[13px]">{row.question}</span>
+							{row.answer ? <Chips values={row.answer} tone="accent" /> : row.options ? <Chips values={row.options} tone="muted" /> : null}
 						</li>
-					);
-				})}
-			</ul>
+					))}
+				</ul>
+			) : null}
 		</div>
 	);
 }

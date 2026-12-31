@@ -16,7 +16,7 @@ const claimKey = (sessionId: string, requestId: string): string => `${sessionId}
 
 /** The group chat line that says who answered a request of the agent (`agent` is null when the agent has no name here). */
 function answeredLine(machine: string, agent: string | null, method: string | undefined): I18nMessage {
-	if (method === "ask") return agent === null ? i18nMsg("{machine} answered The agent's question", { machine }) : i18nMsg("{machine} answered {agent}'s question", { machine, agent });
+	if (method === "ask" || method === "form") return agent === null ? i18nMsg("{machine} answered The agent's question", { machine }) : i18nMsg("{machine} answered {agent}'s question", { machine, agent });
 	if (method === undefined) return agent === null ? i18nMsg("{machine} answered The agent's request", { machine }) : i18nMsg("{machine} answered {agent}'s request", { machine, agent });
 	return agent === null ? i18nMsg("{machine} answered The agent's approval request", { machine }) : i18nMsg("{machine} answered {agent}'s approval request", { machine, agent });
 }
@@ -130,7 +130,8 @@ export class RequestService implements RequestApi {
 
 		const key = claimKey(sessionId, request.requestId);
 		this.claims.set(key, { nodeId: peerId, machine: participant.nodeName });
-		const input: UiResponseInput = request.answers !== undefined ? { requestId: request.requestId, answers: request.answers } : { requestId: request.requestId, value: request.value ?? null };
+		const input: UiResponseInput =
+			request.answers !== undefined ? { requestId: request.requestId, answers: request.answers } : request.data !== undefined ? { requestId: request.requestId, data: request.data } : { requestId: request.requestId, value: request.value ?? null };
 		try {
 			await this.ctx.sessions.respondToUi(sessionId, input);
 		} catch (error) {
@@ -154,7 +155,12 @@ export class RequestService implements RequestApi {
 		}
 		const driver = this.ctx.network.peers.row(shared.driverNodeId);
 		if (!driver || (driver.status !== "online" && driver.status !== "degraded")) throw new ApiError(503, "driver_unreachable", i18nMsg("{name} (the driver) is offline: the answer cannot reach the agent. Try again when it is back.", { name: shared.driverNodeName }));
-		const body: wire.SharedAnswerRequest = input.answers !== undefined ? { epoch: shared.epoch, requestId: input.requestId, answers: input.answers } : { epoch: shared.epoch, requestId: input.requestId, value: input.value ?? null };
+		const body: wire.SharedAnswerRequest =
+			input.answers !== undefined
+				? { epoch: shared.epoch, requestId: input.requestId, answers: input.answers }
+				: input.data !== undefined
+					? { epoch: shared.epoch, requestId: input.requestId, data: input.data }
+					: { epoch: shared.epoch, requestId: input.requestId, value: input.value ?? null };
 		try {
 			await this.ctx.network.client.request(driver.url, { method: "POST", path: `/shared/${shared.id}/answer`, body, signal: AbortSignal.timeout(ANSWER_TIMEOUT_MS) });
 		} catch (error) {

@@ -387,6 +387,16 @@ export const AskAnswer = z.object({
 });
 export type AskAnswer = z.infer<typeof AskAnswer>;
 
+/**
+ * The answer to a `form` request (OMP 19 `ask`: one HTML form), keyed by control `name`: a radio or single select → the option
+ * value (or the "Other" text), a checkbox group or multiple select → the values, a lone checkbox → its value, number → number,
+ * text → string, a booldeck card → true/false. OMP takes no defaults for what is left out, so every answered control is sent.
+ */
+export const UiFormValue = z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]);
+export type UiFormValue = z.infer<typeof UiFormValue>;
+export const UiFormData = z.record(z.string(), UiFormValue);
+export type UiFormData = z.infer<typeof UiFormData>;
+
 export const UiRequestOutcome = z.enum(["answered", "cancelled", "timed_out", "abandoned"]);
 export type UiRequestOutcome = z.infer<typeof UiRequestOutcome>;
 
@@ -416,6 +426,8 @@ export const PendingUiRequest = z.object({
 	optionDetails: z.array(z.object({ description: z.string().optional() })).optional(),
 	/** `ask` only: every question of the tool call. */
 	questions: z.array(AskQuestion).optional(),
+	/** `form` only (OMP 19 `ask`): the agent's HTML `<form>`, as written; the UI renders it from a parsed model, never as markup. */
+	html: z.string().optional(),
 	/** The agent gives up waiting after this long and uses the defaults (ms). */
 	timeoutMs: z.number().optional(),
 	/** Epoch ms the request was raised on this node; `raisedAt + timeoutMs` is when the agent's timer ends. */
@@ -490,5 +502,7 @@ export const UiResponseBody = z
 		value: z.union([z.boolean(), z.string(), z.null()]).optional(),
 		/** `ask`: one entry per question in request order, with each `id` equal to the question's `id` (OMP rejects anything else). */
 		answers: z.array(AskAnswer).optional(),
+		/** `form`: the value of every answered control, by name (see `UiFormData`). */
+		data: UiFormData.optional(),
 	})
-	.refine((body) => (body.value === undefined) !== (body.answers === undefined), { message: "Send exactly one of `value` and `answers`" });
+	.refine((body) => [body.value, body.answers, body.data].filter((v) => v !== undefined).length === 1, { message: "Send exactly one of `value`, `answers` and `data`" });

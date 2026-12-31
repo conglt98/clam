@@ -1,4 +1,4 @@
-import type { AskAnswer, CancelSubagentResult, PendingUiRequest, SessionEvent, Subagent, SubagentsPage, UiRequestAnswerer, UiRequestOutcome } from "@clam/contracts";
+import type { AskAnswer, CancelSubagentResult, PendingUiRequest, SessionEvent, Subagent, SubagentsPage, UiFormData, UiRequestAnswerer, UiRequestOutcome } from "@clam/contracts";
 import { routes } from "@clam/contracts";
 import { createContext, useContext, useSyncExternalStore } from "react";
 import { toast } from "sonner";
@@ -258,6 +258,17 @@ export class OmpStore {
 			throw e;
 		}
 		this.dropLocally(requestId, "answered", answers);
+	};
+
+	/** Answer a `form` (OMP 19 `ask`) with every control's value by name. Same rules as `answerAsk`. */
+	answerForm = async (requestId: string, data: UiFormData): Promise<void> => {
+		try {
+			await api.post(routes.sessionUiResponse(this.sessionId), { requestId, data });
+		} catch (e) {
+			if (this.settledElsewhere(requestId, e)) return;
+			throw e;
+		}
+		this.dropLocally(requestId, "answered");
 	};
 
 	/** Answer a select/confirm/input/editor request; `null` cancels it. */

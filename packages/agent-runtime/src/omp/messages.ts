@@ -64,7 +64,8 @@ function toTodoPhases(value: unknown): TodoPhase[] {
 
 /**
  * The structured part of a `todo` / `ask` tool result (`details`), reduced to what the UI renders; undefined for every
- * other tool (their details can be large and have no UI of their own). `ask` always comes out as `{ results }`.
+ * other tool (their details can be large and have no UI of their own). `ask` comes out as `{ results }` (OMP 18 questions) or
+ * `{ answers, timedOut? }` (OMP 19 forms; card notes are dropped, they can carry images).
  */
 export function toolDetailsOf(toolName: unknown, details: unknown): unknown {
 	if (!isRecord(details)) return undefined;
@@ -73,6 +74,11 @@ export function toolDetailsOf(toolName: unknown, details: unknown): unknown {
 		return { op: str(details.op), phases: toTodoPhases(details.phases), completedTasks };
 	}
 	if (toolName === "ask") {
+		// OMP 19: `{ answers: [{ name, question, answer }], notes?, timedOut? }`; `answer` is display text ("" = left unanswered).
+		if (Array.isArray(details.answers)) {
+			const answers = details.answers.filter(isRecord).map((a) => ({ name: str(a.name) ?? "", question: str(a.question) ?? "", answer: str(a.answer) ?? "" }));
+			return { answers, ...(details.timedOut === true ? { timedOut: true } : {}) };
+		}
 		// Several questions: `{ results: [{ id, question, options, multi, selectedOptions, customInput?, timedOut? }] }`.
 		if (Array.isArray(details.results)) return { results: details.results.filter(isRecord) };
 		// One question: OMP puts the single result at the top level (no id): the same shape as one entry of `results`.

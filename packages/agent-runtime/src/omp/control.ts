@@ -160,6 +160,7 @@ export function createOmpControl(options: OmpControlOptions): OmpControl {
 			case "confirm":
 			case "editor":
 			case "ask":
+			case "form":
 				// Not part of any login flow we support; never leave OMP waiting on a dialog nobody sees.
 				respondCancelled(source, requestId);
 				return;

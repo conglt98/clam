@@ -496,8 +496,13 @@ export const SharedAnswerRequest = z
 			.array(z.object({ id: z.string().min(1).max(200), selectedOptions: z.array(z.string().max(4000)).max(200), customInput: z.string().max(100_000).optional() }))
 			.max(50)
 			.optional(),
+		/** `form` requests (OMP 19 `ask`): control name → value. */
+		data: z
+			.record(z.string().max(200), z.union([z.string().max(100_000), z.number(), z.boolean(), z.array(z.string().max(4000)).max(200)]))
+			.refine((d) => Object.keys(d).length <= 200, { message: "at most 200 fields" })
+			.optional(),
 	})
-	.refine((body) => (body.value === undefined) !== (body.answers === undefined), { message: "send exactly one of value and answers" });
+	.refine((body) => [body.value, body.answers, body.data].filter((v) => v !== undefined).length === 1, { message: "send exactly one of value, answers and data" });
 export type SharedAnswerRequest = z.infer<typeof SharedAnswerRequest>;
 
 export const SharedAnswerAccepted = z.object({ ok: z.literal(true), outcome: z.enum(["answered", "cancelled"]) });

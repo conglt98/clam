@@ -4,6 +4,7 @@ import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { AskCard } from "./ask-card.tsx";
 import { CountdownPill, useRemaining } from "./countdown.tsx";
+import { FormCard } from "./form-card.tsx";
 import { type OmpStore, type PendingRequest, useOmpState } from "./omp-store.ts";
 import { enablePendingNotifications } from "./pending-watch.ts";
 import { RequestCard } from "./request-card.tsx";
@@ -36,14 +37,9 @@ export function AskDock({ store, group, className }: { store: OmpStore; /** Shar
 	}, [firstId, focusTick]);
 
 	if (!first) return null;
-	const approval = first.method !== "ask";
+	const approval = first.method !== "ask" && first.method !== "form";
 	const Icon = approval ? ShieldQuestion : MessageCircleQuestion;
-	const label =
-		first.method === "ask"
-			? first.questions && first.questions.length > 1
-				? t("{count} questions for you", { count: first.questions.length })
-				: t("A question for you")
-			: t("Approval needed");
+	const label = approval ? t("Approval needed") : first.questions && first.questions.length > 1 ? t("{count} questions for you", { count: first.questions.length }) : t("A question for you");
 
 	return (
 		<div ref={ref} className={cn("animate-slide-up mx-auto flex w-full max-w-[60rem] shrink-0 flex-col px-3 pt-2 pb-1.5 sm:px-4", className)}>
@@ -71,6 +67,8 @@ export function AskDock({ store, group, className }: { store: OmpStore; /** Shar
 			) : null}
 			{collapsed ? null : first.method === "ask" ? (
 				<AskCard key={first.requestId} store={store} request={first} onCollapse={() => setCollapsed(true)} className="max-h-[min(72dvh,680px)]" />
+			) : first.method === "form" ? (
+				<FormCard key={first.requestId} store={store} request={first} onCollapse={() => setCollapsed(true)} className="max-h-[min(78dvh,720px)]" />
 			) : (
 				<RequestCard key={first.requestId} store={store} request={first} onCollapse={() => setCollapsed(true)} className="max-h-[min(72dvh,560px)]" />
 			)}

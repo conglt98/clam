@@ -578,6 +578,12 @@ export class OmpEventMapper {
 				};
 				break;
 			}
+			case "form": {
+				// OMP 19 `ask` (and extensions' `ui.formDialog`): one HTML form, answered with its controls' values by name.
+				if (typeof frame.html !== "string" || frame.html.trim() === "") return [];
+				request = { type: "ui_request", requestId: id, method: "form", title: formTitle(frame.html), html: frame.html };
+				break;
+			}
 			case "cancel": {
 				const target = typeof frame.targetId === "string" ? frame.targetId : undefined;
 				const pending = target === undefined ? undefined : this.#pendingUi.get(target);
@@ -603,6 +609,41 @@ export class OmpEventMapper {
 
 /** Slack for the gap between OMP's timer firing and `cancel` arriving. */
 const TIMEOUT_SLACK_MS = 1500;
+
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+
+/** Text of an HTML fragment: tags dropped, the common entities decoded, whitespace collapsed. */
+function htmlText(fragment: string): string {
+	return fragment
+		.replace(/<[^>]*>/g, " ")
+		.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, ref: string) => {
+			if (ref[0] !== "#") return ENTITIES[ref.toLowerCase()] ?? whole;
+			const code = ref[1] === "x" || ref[1] === "X" ? Number.parseInt(ref.slice(2), 16) : Number(ref.slice(1));
+			return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+		})
+		.replace(/\s+/g, " ")
+		.trim();
+}
+
+/** A one-line title for a form request (lists, notifications, mirrors): its first legend, heading or paragraph. */
+export function formTitle(html: string): string {
+	for (const match of html.matchAll(/<(legend|h[1-6]|p|label)\b[^>]*>([\s\S]*?)<\/\1\s*>/gi)) {
+		const text = htmlText(match[2] ?? "");
+		if (text !== "") return text.length > 200 ? `${text.slice(0, 199)}…` : text;
+	}
+	return "";
+}
+
+/** Every control name a form declares (`name="…"` on inputs, selects, textareas and booldeck cards): the names an answer may use. */
+export function formControlNames(html: string): Set<string> {
+	const names = new Set<string>();
+	for (const tag of html.matchAll(/<(input|select|textarea|card)\b[^>]*>/gi)) {
+		const attr = /\sname\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(tag[0]);
+		const name = attr ? htmlText(attr[1] ?? attr[2] ?? attr[3] ?? "") : "";
+		if (name !== "") names.add(name);
+	}
+	return names;
+}
 
 /** Questions of an `ask` request; a question without an id or text makes the request unusable (OMP refuses answers that do not match). */
 export function parseAskQuestions(raw: unknown): AskQuestion[] {

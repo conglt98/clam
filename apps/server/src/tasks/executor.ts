@@ -391,7 +391,7 @@ export class TaskExecutor implements ExecutorApi {
 				else if (event.status === "aborted" && !state.cancelling) this.store.patchExecState(taskId, { aborted: true });
 				return;
 			case "ui_request":
-				this.blockIfRunning(taskId, "approval", event.method === "ask" ? i18nMsg("Waiting for an answer on {node}", { node: this.hub.nodeName() }) : i18nMsg("Waiting for approval on {node}", { node: this.hub.nodeName() }));
+				this.blockIfRunning(taskId, "approval", event.method === "ask" || event.method === "form" ? i18nMsg("Waiting for an answer on {node}", { node: this.hub.nodeName() }) : i18nMsg("Waiting for approval on {node}", { node: this.hub.nodeName() }));
 				return;
 			case "ui_request_resolved": {
 				if (task.status !== "blocked" || state.blockedFor !== "approval") return;
