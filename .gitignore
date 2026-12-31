@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.data/
+*.log
+.DS_Store
+coverage/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+
+# local screenshots and chat attachments
+/screenshots/
+/attachments/
